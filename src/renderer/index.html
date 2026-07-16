@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+  <title>Token 用量统计</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="app-brand">
+      <span class="user-avatar" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="12" r="4.5"/><path d="M8.2 26c1.4-5.2 4.3-7.8 7.8-7.8s6.4 2.6 7.8 7.8"/></svg>
+      </span>
+      <span class="brand-copy"><strong>My Codex</strong><small id="brand-updated">正在同步</small></span>
+    </div>
+    <div class="toolbar-actions">
+      <button id="island-btn" class="btn-icon" title="隐藏灵动岛" aria-label="隐藏灵动岛" aria-pressed="true">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="6.2" width="14.4" height="7.6" rx="3.8"/><circle cx="6.8" cy="10" r="1.2"/></svg>
+      </button>
+      <button id="theme-btn" class="btn-icon" title="切换到夜间模式" aria-label="切换到夜间模式">
+        <svg class="icon-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 12.8A6.3 6.3 0 0 1 7.2 4.2 6.4 6.4 0 1 0 15.8 12.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.2"/><path d="M10 2.2v2M10 15.8v2M17.8 10h-2M4.2 10h-2M15.5 4.5 14 6M6 14l-1.5 1.5M15.5 15.5 14 14M6 6 4.5 4.5"/></svg>
+      </button>
+      <button id="refresh-btn" class="btn-icon" title="刷新" aria-label="刷新">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.4 6.2A6.1 6.1 0 1 0 16 12.8"/><path d="M15.5 2.8v4h-4"/></svg>
+      </button>
+      <button id="mini-btn" class="btn-icon" title="小窗口模式" aria-label="小窗口">
+        <svg class="icon-contract" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.7 3.8v3.9H3.8M12.3 16.2v-3.9h3.9M7.2 7.2 3.8 3.8M12.8 12.8l3.4 3.4"/></svg>
+        <svg class="icon-expand" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.7 3.8H3.8v3.9M12.3 16.2h3.9v-3.9M7.2 7.2 3.8 3.8M12.8 12.8l3.4 3.4"/></svg>
+      </button>
+      <button id="pin-btn" class="btn-icon" title="置顶" aria-label="置顶" aria-pressed="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.2 3.4 5.7 5.7M12 2.6l5.4 5.4-2.5.8-2.8 2.8-.2 3-1.1 1.1-6.5-6.5 1.1-1.1 3-.2 2.8-2.8.8-2.5Z"/><path d="m8.1 11.9-4.7 4.7"/></svg>
+      </button>
+      <button id="add-btn" class="btn-icon" title="录入" aria-label="录入">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+      </button>
+      <button id="export-btn" class="btn-icon" title="导出" aria-label="导出">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.7 8.8 10 12.1l3.3-3.3"/><path d="M4 13.5v2.8h12v-2.8"/></svg>
+      </button>
+      <button id="settings-btn" class="btn-icon" title="设置" aria-label="设置">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.4"/><path d="M10 2.8v1.5M10 15.7v1.5M17.2 10h-1.5M4.3 10H2.8M15.1 4.9 14 6M6 14l-1.1 1.1M15.1 15.1 14 14M6 6 4.9 4.9"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 小窗口模式 -->
+  <div id="mini-view" class="mini-view hidden">
+    <section class="mini-card mini-hero" aria-label="剩余额度和今日 Token 用量">
+      <section class="mini-quota" aria-label="剩余额度" id="mini-quota">
+        <div class="mini-quota-ring" id="mini-quota-ring" role="img" aria-label="额度数据加载中">
+          <div class="mini-quota-ring-inner">
+            <strong id="mini-quota-value">—</strong><span>剩余</span>
+          </div>
+        </div>
+        <div class="mini-quota-copy">
+          <strong id="mini-quota-window">正在读取</strong>
+          <span class="mini-quota-reset" id="mini-quota-reset"></span>
+          <span class="mini-quota-detail" id="mini-quota-detail">连接 Codex</span>
+        </div>
+      </section>
+      <div class="mini-usage-block">
+        <div class="mini-eyebrow"><span>今日用量</span><span class="mini-live-pill"><i></i>实时</span></div>
+        <div class="mini-total" id="mini-total">0</div>
+        <div class="usage-spectrum"><i></i><i></i><i></i></div>
+        <div class="mini-cost-row"><span>预估费用</span><strong class="mini-cost" id="mini-cost">0.00 元</strong></div>
+      </div>
+    </section>
+
+    <section class="mini-card mini-goals" aria-label="Token 小目标">
+      <div class="mini-section-head"><strong>Token 小目标</strong><span>自动统计</span></div>
+      <div class="goal-row">
+        <div class="goal-copy"><span>今日</span><strong id="daily-goal-copy">0 / 0</strong><b id="daily-goal-pct">0%</b></div>
+        <div class="goal-track"><i id="daily-goal-bar"></i></div>
+      </div>
+      <div class="goal-row">
+        <div class="goal-copy"><span>近 7 天</span><strong id="cycle-goal-copy">0 / 0</strong><b id="cycle-goal-pct">0%</b></div>
+        <div class="goal-track secondary"><i id="cycle-goal-bar"></i></div>
+      </div>
+    </section>
+
+    <section class="mini-card mini-tasks" aria-label="最近任务及实时进度">
+      <div class="mini-section-head"><strong>实时任务</strong><span>点击跳转</span></div>
+      <div class="mini-task-list" id="mini-task-list"></div>
+    </section>
+
+    <section class="mini-card mini-heatmap-card" aria-label="过去一年用量">
+      <div class="mini-section-head"><strong>过去一年用量</strong><span id="heatmap-total">合计 0</span></div>
+      <div class="heatmap" id="mini-heatmap"></div>
+    </section>
+
+    <footer class="mini-footer">
+      <button id="open-main-btn"><span>▣</span>打开主界面</button>
+      <button id="mini-settings-btn"><span>⚙</span>设置</button>
+      <button id="quit-btn"><span>⏻</span>退出</button>
+    </footer>
+    <div class="mini-status" id="mini-status">正在连接本地数据</div>
+  </div>
+
+  <main class="content">
+    <section class="dashboard-summary">
+      <article class="summary-quota card">
+        <section class="dashboard-quota-window" aria-label="5 小时额度">
+          <div class="dashboard-quota-ring" id="dashboard-quota-5h-ring" role="img" aria-label="5 小时额度正在同步"><div><strong id="dashboard-quota-5h-value">—</strong><span>剩余</span></div></div>
+          <p><strong id="dashboard-quota-5h-window">5 小时额度</strong><span id="dashboard-quota-5h-reset">正在同步</span><small id="dashboard-quota-5h-usage">近 5 小时用量 —</small></p>
+        </section>
+        <section class="dashboard-quota-window" aria-label="7 天额度">
+          <div class="dashboard-quota-ring secondary" id="dashboard-quota-7d-ring" role="img" aria-label="7 天额度正在同步"><div><strong id="dashboard-quota-7d-value">—</strong><span>剩余</span></div></div>
+          <p><strong id="dashboard-quota-7d-window">7 天额度</strong><span id="dashboard-quota-7d-reset">正在同步</span><small id="dashboard-quota-7d-usage">Codex 实时额度</small></p>
+        </section>
+      </article>
+      <article class="summary-stat card"><span>✦ 今日</span><strong id="summary-today">0</strong><small id="summary-today-detail">0 次请求</small></article>
+      <article class="summary-stat card"><span>▣ 近 7 天</span><strong id="summary-seven">0</strong><small id="summary-seven-detail">0 次请求</small></article>
+      <article class="summary-stat card"><span>∑ 累计</span><strong id="summary-total">0</strong><small id="summary-total-detail">0 次请求</small></article>
+    </section>
+
+    <nav class="dashboard-nav" role="tablist">
+      <button class="view-tab active" data-view="tasks">今日任务</button>
+      <button class="view-tab" data-view="trend">用量趋势</button>
+    </nav>
+
+    <section class="dashboard-panel active" data-panel="tasks">
+      <article class="panel-card dashboard-tasks-card">
+        <div class="panel-head"><strong>实时任务进度</strong><span>点击任务打开 Codex</span></div>
+        <div class="dashboard-task-list" id="dashboard-task-list"></div>
+      </article>
+      <article class="panel-card dashboard-heatmap-card">
+        <div class="panel-head"><strong>过去一年 Token 用量</strong><span id="dashboard-heatmap-total">合计 0</span></div>
+        <div class="heatmap dashboard-heatmap" id="dashboard-heatmap"></div>
+      </article>
+    </section>
+
+    <section class="dashboard-panel" data-panel="trend">
+      <section class="chart-section panel-card">
+        <div class="chart-header"><h2>最近用量趋势</h2><div class="chart-tabs"><button class="chart-tab active" data-metric="tokens">Token</button><button class="chart-tab" data-metric="cost">费用</button></div></div>
+        <div class="chart-wrap"><canvas id="trend-chart"></canvas><div id="chart-empty" class="chart-empty hidden">当前周期暂无数据</div></div>
+      </section>
+    </section>
+
+    <section class="status-bar">
+      <span id="last-updated" class="status-item">尚未刷新</span>
+      <span id="parse-stats" class="status-item muted"></span>
+      <span class="status-item muted">所有数据仅在本机解析,不上传对话正文</span>
+    </section>
+
+    <div id="cards" class="hidden"><article class="card card-codex" data-source="codex"></article></div>
+    <div id="empty-state" class="empty-state hidden">
+      <div class="empty-icon">📭</div>
+      <h3>尚未发现任何 Token 数据</h3>
+      <p id="empty-detail">Codex 读取 <code>~/.codex/logs_2.sqlite</code> 解析 token 用量。</p>
+      <div class="empty-actions">
+        <button class="btn-primary" id="empty-refresh">立即扫描</button>
+        <button class="btn-text" id="empty-add">手动录入</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 手动录入弹窗 -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal" role="dialog" aria-labelledby="modal-title">
+      <h3 id="modal-title">手动录入 Token 用量</h3>
+      <form id="manual-form" class="form">
+        <label class="field">模型 <input type="text" name="model" class="input" placeholder="如 gpt-5.5" value="unknown"></label>
+        <label class="field">会话名称 <input type="text" name="threadName" class="input" placeholder="可选"></label>
+        <div class="field-row">
+          <label class="field">输入 Token <input type="number" name="inputTokens" class="input" value="0" min="0"></label>
+          <label class="field">输出 Token <input type="number" name="outputTokens" class="input" value="0" min="0"></label>
+        </div>
+        <div class="field-row">
+          <label class="field">缓存 Token <input type="number" name="cachedTokens" class="input" value="0" min="0"></label>
+          <label class="field">推理 Token <input type="number" name="reasoningTokens" class="input" value="0" min="0"></label>
+        </div>
+        <label class="field">时间 <input type="datetime-local" name="timestamp" class="input"></label>
+        <div class="modal-actions">
+          <button type="button" class="btn-text" data-cancel>取消</button>
+          <button type="submit" class="btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div id="settings-overlay" class="modal-overlay hidden">
+    <div class="modal" role="dialog" aria-labelledby="settings-title">
+      <h3 id="settings-title">设置</h3>
+      <div class="form">
+        <label class="setting-toggle">
+          <span><strong>登录时自动启动</strong><small>后台启动并常驻顶部菜单栏</small></span>
+          <input type="checkbox" id="auto-launch-input">
+          <i aria-hidden="true"></i>
+        </label>
+        <label class="field">今日 Token 目标 <input type="number" id="daily-goal-input" class="input" step="1000000" min="1"></label>
+        <label class="field">近 7 天 Token 目标 <input type="number" id="cycle-goal-input" class="input" step="1000000" min="1"></label>
+        <label class="field">USD → CNY 汇率 <input type="number" id="rate-input" class="input" step="0.01" min="0"></label>
+        <label class="field">自动刷新(分钟,0 关闭) <input type="number" id="refresh-input" class="input" step="1" min="0"></label>
+        <div class="paths-info" id="paths-info"></div>
+        <p class="muted small">数据路径:Codex 读取 <code>~/.codex/logs_2.sqlite</code>。费用仅为预估值,以官方账单为准。</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-text" data-cancel>关闭</button>
+        <button type="button" class="btn-danger" id="clear-btn">清空所有数据</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义日期弹窗 -->
+  <div id="range-overlay" class="modal-overlay hidden">
+    <div class="modal" role="dialog" aria-labelledby="range-title">
+      <h3 id="range-title">自定义日期范围</h3>
+      <div class="form">
+        <div class="field-row">
+          <label class="field">开始 <input type="date" id="range-start" class="input"></label>
+          <label class="field">结束 <input type="date" id="range-end" class="input"></label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-text" data-cancel>取消</button>
+        <button type="button" class="btn-primary" id="range-apply">应用</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

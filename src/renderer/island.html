@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+  <meta name="color-scheme" content="dark">
+  <title>Token 灵动岛</title>
+  <link rel="stylesheet" href="island.css">
+</head>
+<body>
+  <main class="island" id="island" aria-label="Token 剩余额度与最新任务">
+    <button class="quota" id="quota-button" type="button" title="打开 Token 主界面">
+      <span class="quota-heading">Token 额度</span>
+      <span class="quota-items">
+        <span class="quota-item" id="quota-primary">
+          <span class="quota-ring" role="img" aria-label="5 小时额度数据加载中"><span class="quota-inner"><strong>—</strong></span></span>
+          <span class="quota-copy"><strong>5 小时</strong><small>正在同步</small></span>
+        </span>
+        <span class="quota-item" id="quota-secondary">
+          <span class="quota-ring" role="img" aria-label="7 天额度数据加载中"><span class="quota-inner"><strong>—</strong></span></span>
+          <span class="quota-copy"><strong>7 天</strong><small>正在同步</small></span>
+        </span>
+      </span>
+    </button>
+
+    <span class="divider" aria-hidden="true"></span>
+
+    <button class="task" id="task-button" type="button" disabled>
+      <span class="task-status" id="task-status" aria-hidden="true"></span>
+      <span class="task-copy">
+        <span class="task-line">
+          <small id="task-label">最新任务</small>
+          <em id="task-meta">读取中</em>
+        </span>
+        <strong id="task-title">正在读取任务内容…</strong>
+        <span class="progress" id="task-progress" aria-hidden="true"><i></i></span>
+      </span>
+      <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+    </button>
+
+    <button class="hide" id="hide-button" type="button" aria-label="隐藏灵动岛" title="隐藏灵动岛">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5l-7 7"/></svg>
+    </button>
+  </main>
+  <script src="island.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+node_modules/
+release/
+dist/
+.DS_Store
+.npmrc
+*.log
+*.tmp
+
+# Local visual QA output. Keep only the screenshots used by README.
+artifacts/*
+!artifacts/token-main-5h-quota.png
+!artifacts/token-dynamic-island-dual-quota.png
+design-qa.md
+ui-*.png
+
+.idea/
+.vscode/
+.env
+.env.*
