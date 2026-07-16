@@ -28,8 +28,8 @@ Windows 安装包已内置 SQLite 官方 x64 命令行工具，无需另行安�
 
 从项目的 GitHub Releases 下载对应平台安装包：
 
-- macOS Apple Silicon：`Agent-Token-<version>-mac-arm64.dmg`
-- Windows 10/11 x64：`Agent-Token-<version>-windows-x64-setup.exe`
+- macOS Apple Silicon：`Agent.Token-<version>-mac-arm64.dmg`
+- Windows 10/11 x64：`Agent.Token-<version>-windows-x64-setup.exe`
 
 > 当前本地构建为未签名开发版。macOS 首次打开时可在“系统设置 → 隐私与安全性”中允许运行；Windows 可能显示 SmartScreen 提示。
 
